@@ -68,7 +68,25 @@ export function UploadProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    // 2. Upload chunk by chunk proxied through backend
+    // 2. Upload chunk by chunk proxied through backend (handle 0-byte files cleanly)
+    if (file.size === 0) {
+      const response = await fetch(`${API_URL}/uploads/resumable/chunk/${sessionId}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${getAccessToken()}`,
+          'Content-Range': 'bytes */0',
+          'Content-Length': '0'
+        },
+        body: file
+      })
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => '')
+        throw new Error(`Upload failed (${response.status}): ${errorText || response.statusText}`)
+      }
+      onProgress(100)
+      return
+    }
+
     while (startOffset < file.size) {
       const endOffset = Math.min(startOffset + CHUNK_SIZE, file.size)
       const chunk = file.slice(startOffset, endOffset)

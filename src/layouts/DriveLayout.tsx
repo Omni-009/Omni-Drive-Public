@@ -88,7 +88,7 @@ function SystemInfoDropdown({ storage }: { storage: any }) {
         <div>
           <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5"><HardDrive className="h-3.5 w-3.5 text-blue-500" /> Storage Engine</h4>
           <div className="mt-2 text-xs text-slate-600 dark:text-slate-300 space-y-1 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700/80">
-            <p>• <b>DB Type:</b> SQLite (Local Database)</p>
+            <p>• <b>DB Type:</b> TiDB Cloud (Serverless MySQL)</p>
             <p>• <b>Upload Folder:</b> Google Drive dedicated <code>OmniDrive</code></p>
             <p>• <b>Max Upload Size:</b> 5 GB per stream</p>
           </div>
@@ -98,7 +98,7 @@ function SystemInfoDropdown({ storage }: { storage: any }) {
         <div>
           <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5"><Info className="h-3.5 w-3.5 text-indigo-500" /> Usage Tips</h4>
           <ul className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 list-disc list-inside space-y-1 pl-1">
-            <li>Virtual folders exist only in your SQLite database.</li>
+            <li>Virtual folders exist only in your TiDB Cloud database.</li>
             <li>Physical files are always uploaded straight to Google Drive.</li>
             <li>Use the Sync button to fetch changes made directly on Drive.</li>
           </ul>
@@ -401,7 +401,7 @@ export function DriveLayout() {
         <div className={cn('fixed inset-y-0 left-0 z-50 transform bg-white dark:bg-slate-900 shadow-2xl transition-transform duration-300 ease-out lg:hidden w-72 max-w-[85vw]', sidebarOpen ? 'translate-x-0' : '-translate-x-full')}>
           <Sidebar user={user} storage={storage} breakdown={breakdown} onLogout={logout} onNavigate={() => setSidebarOpen(false)} onClose={() => setSidebarOpen(false)} />
         </div>
-        <section className="min-w-0 flex-1 p-3 sm:p-5 lg:h-screen lg:overflow-y-auto lg:p-8">
+        <section className="min-w-0 flex-1 p-3 pb-24 sm:p-5 sm:pb-24 lg:h-screen lg:overflow-y-auto lg:p-8 lg:pb-8">
           <header className="flex w-full min-w-0 flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between mb-3">
             <div className="flex items-center justify-between gap-3 lg:hidden">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -479,9 +479,9 @@ export function DriveLayout() {
                     <div>
                       <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Date Range</label>
                       <div className="mt-1 flex items-center gap-2">
-                        <input type="date" value={filterStartDate} onChange={(e) => setFilterStartDate(e.target.value)} className="block w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none" />
-                        <span className="text-slate-400 text-xs font-semibold">to</span>
-                        <input type="date" value={filterEndDate} onChange={(e) => setFilterEndDate(e.target.value)} className="block w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none" />
+                        <input type="date" value={filterStartDate} onChange={(e) => setFilterStartDate(e.target.value)} className="block min-w-0 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none" />
+                        <span className="text-slate-400 text-xs font-semibold shrink-0">to</span>
+                        <input type="date" value={filterEndDate} onChange={(e) => setFilterEndDate(e.target.value)} className="block min-w-0 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-none" />
                       </div>
                     </div>
                   </div>
@@ -514,8 +514,35 @@ export function DriveLayout() {
         </section>
       </div>
 
+      {/* Mobile Bottom Navigation Bar */}
+      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl px-1 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] lg:hidden">
+        {[
+          { label: 'Files', icon: FileArchive, href: '/all-files' },
+          { label: 'Quota', icon: Gauge, href: '/quota' },
+          { label: 'Shared', icon: Share2, href: '/shared' },
+          { label: 'Trash', icon: Trash2, href: '/trash' },
+          { label: 'Settings', icon: Settings, href: '/settings' },
+        ].map((tab) => (
+          <NavLink
+            key={tab.href}
+            to={tab.href}
+            className={({ isActive }) =>
+              cn(
+                'flex flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-bold transition-colors min-w-[56px]',
+                isActive
+                  ? 'text-blue-600 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-950/50'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              )
+            }
+          >
+            <tab.icon className="h-4.5 w-4.5" />
+            <span>{tab.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+
       {uploadProgress.open ? (
-        <div className="fixed inset-x-3 bottom-3 z-[70] max-h-[70dvh] overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl shadow-slate-900/20 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[min(420px,calc(100vw-2.5rem))]">
+        <div className="fixed inset-x-3 bottom-20 z-[70] max-h-[65dvh] overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl shadow-slate-900/20 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[min(420px,calc(100vw-2.5rem))]">
           <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 bg-slate-50/50 dark:bg-slate-800/40">
             <div className="flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-slate-100">
               {uploadProgress.status === 'done' ? <CheckCircle className="h-5 w-5 text-emerald-500" /> : uploadProgress.status === 'partial' || uploadProgress.status === 'error' ? <X className="h-5 w-5 text-red-500" /> : <Upload className="h-5 w-5 text-blue-600 animate-pulse" />}

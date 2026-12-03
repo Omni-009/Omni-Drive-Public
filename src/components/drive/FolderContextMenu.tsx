@@ -51,16 +51,16 @@ export function FolderContextMenu({ x, y, folder, onClose, onCut, onRename, onIn
   return (
     <>
       <button
-        className="fixed inset-0 z-40 cursor-default"
+        className="fixed inset-0 z-[55] cursor-default bg-black/25 sm:bg-transparent"
         aria-label="Close folder menu"
         onClick={onClose}
       />
       <div
-        className="fixed z-50 w-56 overflow-hidden rounded-2xl border border-slate-200/70 bg-white/95 shadow-2xl shadow-slate-950/15 backdrop-blur-2xl dark:border-slate-800/70 dark:bg-slate-900/95"
+        className="fixed z-[60] w-auto sm:w-56 max-h-[82dvh] overflow-y-auto rounded-2xl border border-slate-200/70 bg-white/95 shadow-2xl shadow-slate-950/15 backdrop-blur-2xl dark:border-slate-800/70 dark:bg-slate-900/95"
         style={
           window.innerWidth >= 640
             ? { left: safeX, top: safeY }
-            : { insetInline: '0.75rem', bottom: '0.75rem', position: 'fixed' }
+            : { insetInline: '0.75rem', bottom: 'calc(0.75rem + env(safe-area-inset-bottom))', position: 'fixed' }
         }
       >
         {/* Header */}

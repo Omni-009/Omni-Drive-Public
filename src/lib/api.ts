@@ -19,8 +19,11 @@ async function refreshAccessToken() {
       body: JSON.stringify({ refreshToken }),
     })
     if (!response.ok) return false
-    const data = await response.json() as { accessToken: string }
+    const data = await response.json() as { accessToken: string; refreshToken?: string }
     setAccessToken(data.accessToken)
+    if (data.refreshToken) {
+      localStorage.setItem('9drive.refreshToken', data.refreshToken)
+    }
     return true
   } catch {
     return false
